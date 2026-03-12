@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SF Photo Competition — Judging</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f7f7f6;
+  color: #1a1a1a;
+  min-height: 100vh;
+}
+
+/* PASSWORD GATE */
+#pw-gate {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1.2rem; padding: 2rem;
+}
+.pw-box {
+  background: #fff; border: 1.5px solid #e8e8e8; border-radius: 12px;
+  padding: 2rem; width: 100%; max-width: 340px;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.pw-title { font-size: 1.25rem; font-weight: 700; text-align: center; }
+.pw-sub { font-size: 0.82rem; color: #999; text-align: center; }
+.pw-input {
+  width: 100%; padding: 0.65rem 0.9rem;
+  border: 1.5px solid #e8e8e8; border-radius: 8px;
+  font-size: 0.95rem; outline: none;
+  transition: border-color 0.15s;
+}
+.pw-input:focus { border-color: #555; }
+.pw-btn {
+  width: 100%; padding: 0.65rem;
+  background: #1a1a1a; color: #fff; border: none;
+  border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: background 0.15s;
+}
+.pw-btn:hover { background: #333; }
+.pw-error {
+  font-size: 0.8rem; color: #d63c3c; text-align: center;
+  min-height: 1.1em;
+}
+
+/* LOGIN */
+#login {
+  display: none; min-height: 100vh;
+  flex-direction: column; align-items: center; justify-content: center;
+  gap: 1.5rem; padding: 2rem;
+}
+.login-heading { font-size: 1.4rem; font-weight: 700; }
+.login-sub { font-size: 0.88rem; color: #888; }
+.section-label {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.09em;
+  text-transform: uppercase; color: #bbb; margin-bottom: 0.55rem;
+}
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; width: 100%; max-width: 440px; }
+.card {
+  background: #fff; border: 1.5px solid #e8e8e8; border-radius: 10px;
+  padding: 0.9rem 1.1rem; cursor: pointer; text-align: left;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.card:hover { border-color: #555; box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+.card-name { font-size: 0.9rem; font-weight: 600; }
+.card-role { font-size: 0.75rem; color: #999; margin-top: 2px; }
+.divider { width: 100%; max-width: 440px; border: none; border-top: 1px solid #ebebeb; }
+
+/* APP */
+#app { display: none; flex-direction: column; height: 100vh; }
+header {
+  background: #fff; border-bottom: 1px solid #ebebeb;
+  height: 50px; padding: 0 1.2rem;
+  display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0;
+}
+.hlogo { font-size: 0.95rem; font-weight: 700; }
+.hsep { flex: 1; }
+.huser { font-size: 0.8rem; color: #888; }
+.hpill {
+  background: #f3f3f1; border-radius: 999px;
+  padding: 0.25rem 0.75rem; font-size: 0.75rem; color: #666;
+}
+.hbtn {
+  font-size: 0.8rem; padding: 0.3rem 0.75rem;
+  border-radius: 6px; border: 1.5px solid #e5e5e5;
+  background: #fff; cursor: pointer; color: #444; font-weight: 500;
+  transition: border-color 0.12s;
+}
+.hbtn:hover { border-color: #999; }
+.hbtn.on { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+
+/* LAYOUT */
+main { display: flex; flex: 1; overflow: hidden; }
+
+/* SIDEBAR */
+#sb {
+  width: 220px; background: #fff; border-right: 1px solid #ebebeb;
+  display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden;
+}
+.sb-top { padding: 0.65rem; border-bottom: 1px solid #f2f2f0; display: flex; flex-direction: column; gap: 0.45rem; }
+.sb-filters { display: flex; gap: 0.35rem; }
+.sbf {
+  flex: 1; padding: 0.25rem; font-size: 0.72rem; border-radius: 5px;
+  border: 1.5px solid #e8e8e8; background: transparent; color: #999;
+  cursor: pointer; font-weight: 500; transition: all 0.1s;
+}
+.sbf.on { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+.sb-search {
+  border: 1.5px solid #e8e8e8; border-radius: 6px;
+  padding: 0.32rem 0.55rem; font-size: 0.78rem; outline: none;
+  color: #1a1a1a; background: #fafafa; width: 100%;
+}
+.sb-search:focus { border-color: #aaa; }
+.sb-list { flex: 1; overflow-y: auto; padding: 0.35rem; }
+.sbi {
+  display: flex; align-items: center; gap: 0.45rem;
+  padding: 0.5rem 0.6rem; border-radius: 6px; cursor: pointer;
+  border: 1.5px solid transparent; margin-bottom: 1px;
+  transition: background 0.1s;
+}
+.sbi:hover { background: #f5f5f3; }
+.sbi.on { background: #f5f5f3; border-color: #e0e0dc; }
+.sbi-num { font-size: 0.65rem; color: #ccc; min-width: 18px; }
+.sbi-info { flex: 1; overflow: hidden; }
+.sbi-title { font-size: 0.77rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sbi-name { font-size: 0.68rem; color: #aaa; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dot.done { background: #16a34a; }
+.dot.todo { background: #ddd; }
+
+/* JUDGE PANEL */
+#jp {
+  flex: 1; overflow-y: auto; padding: 1.4rem 1.8rem;
+  display: flex; gap: 1.6rem;
+}
+.photo-col { flex: 1; display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; }
+.photo-frame {
+  background: #111; border-radius: 10px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 260px; max-height: 480px;
+}
+#pimg {
+  max-width: 100%; max-height: 480px; object-fit: contain; display: block;
+  cursor: zoom-in; transition: opacity 0.2s;
+}
+.pnav { display: flex; align-items: center; gap: 0.6rem; }
+.nbtn {
+  flex: 1; padding: 0.45rem; font-size: 0.82rem; font-weight: 500;
+  border: 1.5px solid #e5e5e5; border-radius: 7px; background: #fff;
+  cursor: pointer; color: #333; transition: border-color 0.12s;
+}
+.nbtn:hover { border-color: #999; }
+.ncount { font-size: 0.75rem; color: #bbb; min-width: 55px; text-align: center; }
+.pmeta {
+  background: #fff; border: 1px solid #ebebeb; border-radius: 10px;
+  padding: 1rem 1.1rem;
+}
+.pmeta-title { font-size: 1.15rem; font-weight: 700; }
+.pmeta-by { font-size: 0.85rem; color: #444; margin-top: 0.3rem; }
+.pmeta-school { font-size: 0.75rem; color: #bbb; }
+.pmeta-desc {
+  font-size: 0.83rem; color: #555; line-height: 1.65;
+  margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px solid #f0f0ee;
+}
+.pmeta-gear { font-size: 0.72rem; color: #ccc; margin-top: 0.45rem; }
+
+/* SCORE COL */
+.sc-col { width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 0.85rem; }
+.sc-card {
+  background: #fff; border: 1px solid #ebebeb; border-radius: 10px;
+  padding: 1.1rem;
+}
+.sc-head {
+  font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.08em; color: #bbb; margin-bottom: 1rem;
+}
+.crit { margin-bottom: 1rem; }
+.crit:last-of-type { margin-bottom: 0; }
+.crit-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.4rem; }
+.crit-name { font-size: 0.83rem; font-weight: 600; }
+.crit-hint { font-size: 0.68rem; color: #bbb; }
+.crit-val { font-size: 1rem; font-weight: 700; color: #1a1a1a; }
+.stars { display: flex; gap: 5px; }
+.star {
+  width: 34px; height: 34px; border-radius: 7px;
+  border: 1.5px solid #e8e8e8; background: #fafafa;
+  font-size: 0.85rem; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  color: #ccc; transition: all 0.1s; user-select: none;
+}
+.star:hover { border-color: #999; color: #666; }
+.star.on { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+.total-row {
+  display: flex; justify-content: space-between; align-items: center;
+  background: #f7f7f6; border-radius: 7px; padding: 0.6rem 0.85rem; margin-top: 0.65rem;
+}
+.total-lbl { font-size: 0.8rem; color: #888; font-weight: 500; }
+.total-num { font-size: 1.3rem; font-weight: 800; }
+.total-max { font-size: 0.72rem; color: #ccc; }
+.notes-card {
+  background: #fff; border: 1px solid #ebebeb; border-radius: 10px; padding: 1.1rem;
+}
+.notes-lbl { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #bbb; margin-bottom: 0.5rem; }
+#ntxt {
+  width: 100%; border: 1.5px solid #e8e8e8; border-radius: 6px;
+  padding: 0.55rem 0.65rem; font-size: 0.8rem; color: #1a1a1a;
+  resize: vertical; min-height: 72px; font-family: inherit; outline: none;
+  line-height: 1.5; background: #fafafa;
+}
+#ntxt:focus { border-color: #aaa; background: #fff; }
+.save-btn {
+  width: 100%; padding: 0.65rem; background: #1a1a1a; color: #fff;
+  border: none; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; transition: opacity 0.15s, background 0.15s;
+}
+.save-btn:hover { opacity: 0.82; }
+.save-btn.saved { background: #16a34a; }
+.save-msg { text-align: center; font-size: 0.72rem; color: #16a34a; margin-top: 0.35rem; height: 13px; }
+
+/* RESULTS */
+#rv { display: none; flex: 1; overflow-y: auto; padding: 1.4rem 1.8rem; }
+.rv-head { font-size: 1.05rem; font-weight: 700; margin-bottom: 1.1rem; }
+.jtabs { display: flex; gap: 0.45rem; margin-bottom: 1.1rem; flex-wrap: wrap; }
+.jtab {
+  padding: 0.3rem 0.8rem; border-radius: 6px; border: 1.5px solid #e5e5e5;
+  background: #fff; font-size: 0.8rem; font-weight: 500; cursor: pointer;
+  color: #555; transition: all 0.12s;
+}
+.jtab.on { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+.stats { display: flex; gap: 0.75rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.stat {
+  background: #fff; border: 1px solid #ebebeb; border-radius: 9px;
+  padding: 0.75rem 1.1rem; text-align: center; min-width: 90px;
+}
+.sv { font-size: 1.5rem; font-weight: 800; }
+.sl { font-size: 0.68rem; color: #aaa; margin-top: 1px; }
+.rtable { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.rtable th {
+  text-align: left; padding: 0.45rem 0.7rem; border-bottom: 2px solid #ebebeb;
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.05em; color: #bbb; position: sticky; top: 0; background: #f7f7f6;
+}
+.rtable td { padding: 0.48rem 0.7rem; border-bottom: 1px solid #f2f2f0; }
+.rtable tr:hover td { background: #fafaf8; }
+.chip {
+  display: inline-block; padding: 0.12rem 0.45rem; border-radius: 4px;
+  font-weight: 700; font-size: 0.75rem;
+}
+.chi { background: #dcfce7; color: #15803d; }
+.chm { background: #fef9c3; color: #92400e; }
+.chl { background: #fee2e2; color: #b91c1c; }
+.chn { background: #f3f3f1; color: #aaa; }
+
+/* LIGHTBOX */
+#lb { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.87); z-index: 9999; align-items: center; justify-content: center; }
+#lb.open { display: flex; }
+#lb img { max-width: 95vw; max-height: 92vh; object-fit: contain; border-radius: 6px; }
+#lbx { position: fixed; top: 1rem; right: 1.2rem; font-size: 1.6rem; color: #fff; cursor: pointer; background: none; border: none; opacity: 0.65; line-height: 1; }
+#lbx:hover { opacity: 1; }
+#toast { position: fixed; bottom: 1.2rem; right: 1.2rem; background: #1a1a1a; color: #fff; padding: 0.55rem 1rem; border-radius: 7px; font-size: 0.82rem; font-weight: 500; transform: translateY(70px); transition: transform 0.22s; z-index: 999; }
+#toast.show { transform: translateY(0); }
+
+/* expandable detail row */
+.detail-row td { padding: 0; border-bottom: none; }
+.detail-box {
+  padding: 0.7rem 1rem 0.85rem 2.8rem;
+  background: #fafaf8;
+  border-bottom: 1px solid #ebebeb;
+  display: flex; gap: 1.5rem; flex-wrap: wrap;
+}
+.detail-judge { min-width: 180px; flex: 1; }
+.detail-judge-name { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #bbb; margin-bottom: 0.5rem; }
+.detail-critr { display: flex; justify-content: space-between; align-items: center; padding: 0.22rem 0; border-bottom: 1px solid #f0f0ee; font-size: 0.78rem; }
+.detail-critr:last-of-type { border-bottom: none; }
+.detail-critr-name { color: #666; }
+.detail-notes { font-size: 0.75rem; color: #888; margin-top: 0.55rem; font-style: italic; line-height: 1.45; }
+.detail-notes-label { font-weight: 600; font-style: normal; color: #aaa; }
+tr.expandable { cursor: pointer; }
+tr.expandable:hover td { background: #f5f5f3 !important; }
+
+</style>
+</head>
+<body>
+
+<div id="pw-gate">
+  <div class="pw-box">
+    <div class="pw-title">SF Photo Competition</div>
+    <div class="pw-sub">Enter the access password to continue</div>
+    <input id="pw-input" class="pw-input" type="password" placeholder="Password" autocomplete="off"
+      onkeydown="if(event.key==='Enter')checkPw()">
+    <button class="pw-btn" onclick="checkPw()">Continue →</button>
+    <div class="pw-error" id="pw-err"></div>
+  </div>
+</div>
+
+<div id="login">
+  <div class="login-heading">SF Photo Competition</div>
+  <div class="login-sub">Select your name to continue</div>
+
+  <div style="width:100%;max-width:440px">
+    <div class="section-label">Judges</div>
+    <div class="cards">
+      <button class="card" onclick="go('Scott')">
+        <div class="card-name">Scott Strazzante</div>
+        <div class="card-role">SF Chronicle · Judge</div>
+      </button>
+      <button class="card" onclick="go('Kevin')">
+        <div class="card-name">Kevin Kitsuda</div>
+        <div class="card-role">Judge</div>
+      </button>
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div style="width:100%;max-width:440px">
+    <div class="section-label">Organizers</div>
+    <div class="cards">
+      <button class="card" onclick="go('Aristu')">
+        <div class="card-name">Aristu</div>
+        <div class="card-role">Organizer · Full access</div>
+      </button>
+      <button class="card" onclick="go('David')">
+        <div class="card-name">David</div>
+        <div class="card-role">Organizer · Full access</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="app">
+  <header>
+    <span class="hlogo">SF Photo Comp</span>
+    <span class="hsep"></span>
+    <span class="huser" id="huser"></span>
+    <span class="hpill" id="hprog">0 / 69</span>
+    <button class="hbtn on" id="bjudge" onclick="showView('judge')">Judge</button>
+    <button class="hbtn" id="bresults" onclick="showView('results')">Results</button>
+    <button class="hbtn" id="bexport" onclick="doExport()" style="display:none">Export CSV</button>
+    <button class="hbtn" onclick="logout()" style="color:#aaa">← Switch</button>
+  </header>
+
+  <main>
+    <div id="sb">
+      <div class="sb-top">
+        <div class="sb-filters">
+          <button class="sbf on" id="fall" onclick="setFilter('all')">All</button>
+          <button class="sbf" id="ftodo" onclick="setFilter('todo')">To Do</button>
+          <button class="sbf" id="fdone" onclick=="setFilter('done')">Done</button>
+        </div>
+        <input class="sb-search" placeholder="Search…" oninput="doSearch(this.value)">
+      </div>
+      <div class="sb-list" id="sblist"></div>
+    </div>
+
+    <div id="jp">
+      <div class="photo-col">
+        <div class="photo-frame">
+          <img id="pimg" src="" alt="" onclick="openLb()">
+        </div>
+        <div class="pnav">
+          <button class="nbtn" onclick="nav(-1)">← Prev</button>
+          <span class="ncount" id="nc">— / —</span>
+          <button class="nbtn" style="text-align:right" onclick="nav(1)">Next →</button>
+        </div>
+        <div class="pmeta">
+          <div class="pmeta-title" id="pt">—</div>
+          <div class="pmeta-by" id="pby">—</div>
+          <div class="pmeta-school" id="psc">—</div>
+          <div class="pmeta-desc" id="pdesc"></div>
+          <div class="pmeta-gear" id="pgear"></div>
+        </div>
+      </div>
+
+      <div class="sc-col">
+        <div class="sc-card">
+          <div class="sc-head">Score this entry</div>
+          <div id="crits"></div>
+          <div class="total-row">
+            <span class="total-lbl">Total</span>
+            <div style="display:flex;align-items:baseline;gap:3px">
+              <span class="total-num" id="tnum">—</span>
+              <span class="total-max">/ 25</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="notes-card">
+          <div class="notes-lbl">Notes</div>
+          <textarea id="ntxt" placeholder="Optional comments…"></textarea>
+        </div>
+
+        <button class="save-btn" id="sbtn" onclick="saveScore()">Save Score</button>
+        <div class="save-msg" id="smsg"></div>
+      </div>
+    </div>
+
+    <div id="rv">
+      <div class="rv-head" id="rvh">Results</div>
+      <div class="jtabs" id="jtabs" style="display:none"></div>
+      <div class="stats" id="rstats"></div>
+      <table class="rtable">
+        <thead><tr id="rtheadr"><th></th><th>Title</th><th>Photographer</th><th>School</th><th style="text-align:center">Scott</th><th style="text-align:center">Kevin</th><th style="text-align:center">Avg</th><th></th></tr></thead>
+        <tbody id="rtbody"></tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
+<div id="lb">
+  <button id="lbx" onclick="closeLb()">✕</button>
+  <img id="lbimg" src="" alt="">
+</div>
+
+<div id="toast"></div>
+
+<script>
+
+var PW = 'sfphotocomp2026';
+
+function checkPw() {
+  var val = document.getElementById('pw-input').value;
+  if (val === PW) {
+    document.getElementById('pw-gate').style.display = 'none';
+    document.getElementById('login').style.display = 'flex';
+  } else {
+    var err = document.getElementById('pw-err');
+    err.textContent = 'Incorrect password. Please try again.';
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+    setTimeout(function() { err.textContent = ''; }, 3000);
+  }
+}
+
+var SUBS = [{"id": "m8hwn0chmq", "name": "Neal Bansal", "school": "Lynbrook High School", "title": "Triple 7 crossing the Bridge", "description": "A United 777 passing just in front of the Golden Gate Bridge during SF Fleet Week 2025", "device": "Camera (DSLR, SLR)", "camera": "Nikon D5500, Sigma 150-600mm C", "photoUrl": "https://files.youform.com/form-files/1d119e81-03ae-4224-bd72-39487ffc8416.jpg", "submittedAt": "Dec 01, 2025 10:32 am"}, {"id": "qg7uqjcrvl", "name": "Sammy Falk", "school": "UHS", "title": "Escalators", "description": " Photo of escalator and stairs at Rockridge Bart taken on daily commute.", "device": "Camera (DSLR, SLR)", "camera": "Nikon Z50II and kit lens", "photoUrl": "https://files.youform.com/form-files/9a1e1e1b-e5f8-41af-abf8-4aa219900641.jpg", "submittedAt": "Dec 01, 2025 01:50 pm"}, {"id": "qb57avt09p", "name": "Thomas Picazo", "school": "San Francisco University Highschool", "title": "A Sunset I've Seen a Thousand Times", "description": "My photo was taken during the week of Thanksgiving break, and I think it perfectly encapsulates the nostalgia felt when experiencing this sunset. I've seen it almost every Thanksgiving for my entire life, and when I see it, I think back on all the years I have spent with my family, making me very grateful.", "device": "Phone", "camera": "iPhone 13", "photoUrl": "https://files.youform.com/form-files/0c0d930f-f516-4488-9951-ee3706ad59d4.jpeg", "submittedAt": "Dec 04, 2025 09:06 am"}, {"id": "v37mtzq6rr", "name": "Karam", "school": "University", "title": "Flying over the bay", "description": "A photo of the bay", "device": "Phone", "camera": "iphone camera", "photoUrl": "https://files.youform.com/form-files/de96baab-99c9-459c-a36a-d5047530d7cf.JPG", "submittedAt": "Dec 04, 2025 09:08 am"}, {"id": "jmesc2lobb", "name": "Joseph Zhao", "school": "Saratoga High School", "title": "Outcropping", "description": "I took this image from the Golden Gate Vista Point, and I just remembered looking in awe at the rock that was both bathed in sunlight and also surrounded by fog. I felt as though this picture really emulated the atmosphere of SF, and how even though it always seems foggy and gloomy whenever I go, it still holds a lot of beauty and majestic presence as one of the most well-known and beautiful cities I have been to.", "device": "Camera (DSLR, SLR)", "camera": "Sony A7IV w/ 28-70mm", "photoUrl": "https://files.youform.com/form-files/9308e632-aa6d-447d-a6cb-ef1189b382f6.jpg", "submittedAt": "Dec 17, 2025 09:58 pm"}, {"id": "zunus5aw9k", "name": "Joseph Zhao", "school": "Saratoga High School", "title": "Lanterns", "description": "I caught a rare orange light in SF Chinatown as I was walking through the city. I felt as though Chinatown held a lot of cultural significance through it's architecture and design. But, it also holds historical significance, through the California Gold Rush that led many Chinese workers to the Bay Area, eventually creating communities like the SF Chinatown. When I go to SF, I see a part of myself, because I can identify with it's culture, being Chinese myself. That's really what SF means to me.", "device": "Camera (DSLR, SLR)", "camera": "Sony A7IV w/ 28-70mm", "photoUrl": "https://files.youform.com/form-files/e917ba4c-7d63-466c-9281-bc8d5aebd53f.jpg", "submittedAt": "Dec 18, 2025 08:07 am"}, {"id": "9kllyvipsa", "name": "Usnea McEwen", "school": "Berkeley High School", "title": "A Lone Walk", "description": "This photo was taken in the SF Presidio on a chilly winter afternoon. In such a dense city, it is so comforting to know that areas of peace and quiet can still exist alongside the urban landscape. I feel that this image captures a sense of freedom and privacy, a break from the city's fast pace, that areas like the Presidio offer. A city with such balance is quite the rarity, and that is why I love living in the Bay Area. ", "device": "Camera (DSLR, SLR)", "camera": "Fujifilm x100t", "photoUrl": "https://files.youform.com/form-files/c8de22e0-87eb-4807-84d9-8bb64dd63d52.JPG", "submittedAt": "Jan 10, 2026 04:14 pm"}, {"id": "wuxr1mh8td", "name": "Lloyd Connelly", "school": "The Bay School of San Francisco", "title": "A Majestic Soar  ", "description": "This image was taken here in the presidio just over Crissy Field Marsh. As I was following this heron, it took off and in the sudden shift i shot my camera to the sky and hit the shutter. this was one of the amazing shots I feel so lucky to have gotten, and to see this beauty in the city just ads to the magic.", "device": "Camera (DSLR, SLR)", "camera": "Canon sl2 with a canon 100 - 400mm telephoto lense", "photoUrl": "https://files.youform.com/form-files/9d35d8b1-1aa9-421e-a60c-1bf149b77cb9.jpg", "submittedAt": "Jan 22, 2026 11:33 am"}, {"id": "r0rwgbsjvi", "name": "Lloyd Connelly", "school": "The bay school of san francisco", "title": "A little speed demon", "description": "I took this photo within the Presidio as I was walking up to inspiration point. when i looked back I noticed all the hidden colors faintly in the background and brought them out. This plus the little humming bird relates back to SF for me because it reminds me that if you slow down and look at the city, there are some amazing things you can spot that you might not have otherwise.", "device": "Camera (DSLR, SLR)", "camera": "Canon SL2 with a Canon 100 - 400mm lens", "photoUrl": "https://files.youform.com/form-files/25169adf-55bb-41ac-9171-d7489af0655c.jpg", "submittedAt": "Jan 22, 2026 12:02 pm"}, {"id": "cyzz6c7uoj", "name": "Gordon Tan", "school": "The Bay School of San Francisco", "title": "Lesser Goldfinch at the Feeder", "description": "I captured this photo at the Ina Coolbrith Park, a park known for it's bustling birdlife. San Francisco to me is a place of diverse urban wildlife, and sometimes we forget about the beauty of these animals that inhabit our parks.  ", "device": "Camera (DSLR, SLR)", "camera": "Canon Rebel t6i, Canon EF 70-200 F4 L IS USM", "photoUrl": "https://files.youform.com/form-files/5ab202cb-d64f-437a-b828-0acd3c25536b.jpg", "submittedAt": "Jan 23, 2026 10:38 am"}, {"id": "mownh5xyv3", "name": "RJ", "school": "San Francisco University High School", "title": "So close, yet so far", "description": "SF is a bustling, dense city that is quite overwhelming in some areas -- but when viewing it from afar, the crowds are gone and one can truly appreciate SF's picturesque skyline and the natural beauty that surrounds it.", "device": "Phone", "camera": "iPhone 17", "photoUrl": "https://files.youform.com/form-files/d81cad72-298f-47b0-af45-9b50281e34ce.jpeg", "submittedAt": "Feb 04, 2026 11:12 am"}, {"id": "nnpvqko7wp", "name": "RJ", "school": "San Francisco University High School", "title": "A hidden gem in plain sight", "description": "SF is an extremely diverse city and also a major tourist destination. This old UK-plated Land Rover is just one example SF's heterogenity.", "device": "Phone", "camera": "iPhone 17", "photoUrl": "https://files.youform.com/form-files/0e88a493-f3e9-412c-93f1-1ee0d5535ae7.jpeg", "submittedAt": "Feb 04, 2026 11:42 am"}, {"id": "dbjbsbv3el", "name": "Ethan Wong", "school": "Lynbrook High School", "title": "Through the Giant", "description": "This image captures the Golden Gate Bridge framed naturally between tall trees along the coastline. I wanted to show the contrast between the organic shapes of nature and the bold structure of the bridge, highlighting how San Francisco blends its iconic landmarks with the surrounding environment.", "device": "Camera (DSLR, SLR)", "camera": "R5, EF 24-70 f2.8", "photoUrl": "https://files.youform.com/form-files/ff000980-b160-4845-a3f8-da8a1ad9580b.jpeg", "submittedAt": "Feb 04, 2026 12:34 pm"}, {"id": "xbcapw5xnd", "name": "Ethan Wong", "school": "Lynbrook High School", "title": "Among Concrete Jungles", "description": "This image shows two ravens perched high above San Francisco, facing one another with the city skyline stretching out behind them. I wanted to capture a quiet moment of interaction between wildlife and the urban landscape, highlighting the contrast between the natural world and the dense city below.", "device": "Camera (DSLR, SLR)", "camera": "R5, EF 24-70 f2.8", "photoUrl": "https://files.youform.com/form-files/4c70346e-3a72-495d-8194-ea218bf698f8.jpeg", "submittedAt": "Feb 04, 2026 12:41 pm"}, {"id": "fzd9ab0jzv", "name": "Nathan Lei", "school": "San Francisco University High School", "title": "Spirit of SF ", "description": "San Francisco has always been a city that leads the United States in public and social change, including civil rights and current events. Regarding the current political stage, I think this photo exemplifies San Francisco's spirit in it's involvement and passion towards contemporary issues, specifically regarding the No ICE Protests. ", "device": "Camera (DSLR, SLR)", "camera": "Canon EF-S 55-250mm f/4-5.6 IS STM Lens", "photoUrl": "https://files.youform.com/form-files/c5962373-e201-4935-9c3a-13b87bf1dec9.png", "submittedAt": "Feb 04, 2026 01:23 pm"}, {"id": "ry9kypglg2", "name": "Nathan Lei", "school": "San Francisco University High School", "title": "Spirit of SF ", "description": "San Francisco has always been a city that leads the United States in public and social change, including civil rights and current events. Regarding the current political stage, I think this photo exemplifies San Francisco's spirit in it's involvement and passion towards contemporary issues, specifically regarding the No ICE Protests. ", "device": "Camera (DSLR, SLR)", "camera": "Canon EF-S 55-250mm f/4-5.6 IS STM Lens", "photoUrl": "https://files.youform.com/form-files/cd372f0a-8469-47ad-9925-a404fa667eab.png", "submittedAt": "Feb 04, 2026 01:29 pm"}, {"id": "fvzsv7awf4", "name": "Nathan Lei", "school": "San Francisco University High School", "title": "Spirit of SF ", "description": "San Francisco has always been a city that leads the United States in public and social change, including civil rights and current events. Regarding the current political stage, I think this photo exemplifies San Francisco's spirit in it's involvement and passion towards contemporary issues, specifically regarding the No ICE Protests. ", "device": "Camera (DSLR, SLR)", "camera": "Canon EF-S 55-250mm f/4-5.6 IS STM Lens", "photoUrl": "https://files.youform.com/form-files/f4acfcf5-f25b-4b23-ae8d-d1f39de532ff.png", "submittedAt": "Feb 04, 2026 02:27 pm"}, {"id": "dm7mjjqcgi", "name": "Luke Kawaja", "school": "San Francisco University High School", "title": "Star-Spangled Bay", "description": "My image shows SF as it relates to the US nationally. In our bubble that is the bay we feel separated from the rest of the country, but we are sill American. The gold and purple horizon represents San Fransican sentiment towards our current president. Many here regard him as self proclaimed royalty. These two colors are traditionally associated with royalty", "device": "Camera (DSLR, SLR)", "camera": "Sony a6400, lens 18-135 f3.5-5.6", "photoUrl": "https://files.youform.com/form-files/4958e46c-5c5d-47d2-aa9b-165d9bb54a1b.jpg", "submittedAt": "Feb 06, 2026 10:00 am"}, {"id": "aup09wr9wo", "name": "Luke Kawaja", "school": "San Francisco University High School", "title": "Boat at Land's End", "description": "SF is at a majorly important economic zone that is the bay. The entrance to it is just by land's end. We rarely think of SF as an economic city, but it is and it is a center of innovaion. I tried to capture the natural and economic sides of SF in one photo.", "device": "Camera (DSLR, SLR)", "camera": "Sony a6400, lens 18-135 f3.5-5.6", "photoUrl": "https://files.youform.com/form-files/2f5fa8e6-0f96-4fa0-956a-a50a1dbf488c.jpg", "submittedAt": "Feb 06, 2026 10:42 am"}, {"id": "lk0g7p3tsr", "name": "Zheng Fu", "school": "Henry M. Gunn High School", "title": "Ocean Park by the Bay", "description": "This photo captures the beautiful Playland at the Cliff House area in San Francisco. Although it is no longer in operation, the park was an amusement park that brought joy to many people in the city. Now it is a reminder of SF's rich history and the change that comes with time. ", "device": "Camera (DSLR, SLR)", "camera": "Sony A6700, Sony FE 24-70 mm f2.8", "photoUrl": "https://files.youform.com/form-files/8ba5cede-d38f-4a9f-8f06-28e2e55d79c6.jpg", "submittedAt": "Feb 06, 2026 06:33 pm"}, {"id": "6zs3rklc5n", "name": "Zheng Fu", "school": "Henry M. Gunn High School", "title": "Sunlit Pathway", "description": "This photo was taken at the Sausalito area which overlooks San Francisco bay. I loved the way the sun was hitting the trees and the water, creating a dreamy sunlit scene. The bay is a beautiful part of SF that everyone can enjoy.", "device": "Camera (DSLR, SLR)", "camera": "Sony A6700, Sony FE 24-70 mm f2.8", "photoUrl": "https://files.youform.com/form-files/efdbff55-a61b-4f1c-833d-18f77a8a8b23.jpg", "submittedAt": "Feb 06, 2026 06:43 pm"}, {"id": "lw5ixv40e3", "name": "Daniel Kim", "school": "Saratoga High School", "title": "The Painted Ladies & the City", "description": "On a foggy morning in San Francisco, I captured the iconic Painted Ladies with the downtown skyline gleaming in the background. This image represents the contrast between SF's historic Victorian architecture and modern development, symbolizing how the city continues to evolve while honoring its past.", "device": "Camera (DSLR, SLR)", "camera": "Canon R5, RF 24-105mm", "photoUrl": "https://files.youform.com/form-files/edc6dc3a-cd86-4631-baec-9b000c63c80e.jpeg", "submittedAt": "Feb 07, 2026 12:36 am"}, {"id": "0k5jqvhtmw", "name": "Daniel Kim", "school": "Saratoga High School", "title": "Life in the City", "description": "San Francisco is a place where cultures, identities, and perspectives collide. In this shot, I tried to capture the everyday life and vitality of the city through its streets, buildings, and the energy of its people.", "device": "Camera (DSLR, SLR)", "camera": "Canon R5, RF 24-105mm", "photoUrl": "https://files.youform.com/form-files/c2ba74ef-36d8-4861-a900-be8ef6ed30cf.jpeg", "submittedAt": "Feb 07, 2026 12:50 am"}, {"id": "kscmfvxfsy", "name": "Aiden Pak", "school": "Lincoln High School", "title": "First Day of 2026", "description": "A picture of the sunset at Lands End on the first day of 2026. The natural beauty and colors were truly magnificent as the sun dipped low, and the ocean waves crashed against the rocks. It reminds me that the natural beauty of the city is one of its best features. ", "device": "Phone", "camera": "iPhone 15 Pro", "photoUrl": "https://files.youform.com/form-files/4fda83c8-e70e-4ced-931e-8cefc75b6e7d.JPG", "submittedAt": "Feb 07, 2026 01:21 am"}, {"id": "pxlqg45cua", "name": "Aiden Pak", "school": "Lincoln High School", "title": "Memories", "description": "A photograph taken at Ocean Beach in San Francisco. To me, it represents the calm and serene side of the city that exists beyond the crowded downtown areas.", "device": "Phone", "camera": "iPhone 15 Pro", "photoUrl": "https://files.youform.com/form-files/7f888c8e-8a4b-48ec-84ba-2ba7d50e9768.JPG", "submittedAt": "Feb 07, 2026 01:25 am"}, {"id": "wh1csmmbua", "name": "Aiden Pak", "school": "Lincoln High School", "title": "Bay Bridge", "description": "The Bay Bridge during sunset, an iconic landmark that shows the beauty of San Francisco's infrastructure and surroundings. ", "device": "Phone", "camera": "iPhone 15 Pro", "photoUrl": "https://files.youform.com/form-files/b4bdfee6-d1f8-49a0-a5f0-2c97cde6b2fa.JPG", "submittedAt": "Feb 07, 2026 01:27 am"}, {"id": "bgscxssfwd", "name": "Danielle Huang", "school": "Lynbrook High School", "title": "Finding Stillness", "description": "This photo was taken at Lands End in San Francisco on a winter morning. I wanted to capture the quiet, meditative moment where nature and stillness exist within the busy city.", "device": "Camera (DSLR, SLR)", "camera": "Sony A6000, Sony 35mm f/1.8", "photoUrl": "https://files.youform.com/form-files/e0d7cfe8-c79f-4f7b-95ba-b94c3ef7fb50.jpg", "submittedAt": "Feb 07, 2026 02:02 am"}, {"id": "zzrqpxwz8a", "name": "Danielle Huang", "school": "Lynbrook High School", "title": "Urban Contrast", "description": "Taken in the Mission District in San Francisco, this photo captures the vibrant street art and culture that defines much of the city. The graffiti art represents the diverse voices in the city.", "device": "Camera (DSLR, SLR)", "camera": "Sony A6000, Sony 35mm f/1.8", "photoUrl": "https://files.youform.com/form-files/b2a8f5ed-a32c-47be-b3aa-95a996c22f64.jpg", "submittedAt": "Feb 07, 2026 02:07 am"}, {"id": "vu7xyvmjcv", "name": "Danielle Huang", "school": "Lynbrook High School", "title": "Golden Hour Beauty", "description": "This photo captures the beautiful interplay between light and shadow at the Palace of Fine Arts during the golden hour. The stunning architecture is paired with natural light to create a memorable moment.", "device": "Camera (DSLR, SLR)", "camera": "Sony A6000, Sony 35mm f/1.8", "photoUrl": "https://files.youform.com/form-files/a3de0e07-ba64-4bec-998c-c31b8d6e9c8f.jpg", "submittedAt": "Feb 07, 2026 02:12 am"}, {"id": "n8c4jvpk5q", "name": "Zach Sakowski", "school": "The Bay School of San Francisco", "title": "SF Charm", "description": "A photo of the beautiful Golden Gate Bridge at sunrise, with the quiet tranquil waters of the bay. I believe this photo captures the charm of SF and why I am drawn to it.", "device": "Camera (DSLR, SLR)", "camera": "Canon EOS R5, Canon RF 70-200mm", "photoUrl": "https://files.youform.com/form-files/40b99f45-08f3-4f4c-ab4d-e35f1d4cbacd.jpg", "submittedAt": "Feb 07, 2026 04:04 am"}, {"id": "u3vqpkdzwe", "name": "Zach Sakowski", "school": "The Bay School of San Francisco", "title": "SF Vibe", "description": "A photo of Sutro Tower overlooking San Francisco at sunset. I chose to capture Sutro Tower because it is a unique and iconic landmark that represents SF.", "device": "Camera (DSLR, SLR)", "camera": "Canon EOS R5, Canon RF 70-200mm", "photoUrl": "https://files.youform.com/form-files/f62d57bf-5f2f-4f15-8b44-b4b2ee7f9da2.jpg", "submittedAt": "Feb 07, 2026 04:09 am"}, {"id": "vz9wr7prmm", "name": "Michelle Chen", "school": "Saratoga High School", "title": "Sunrise over the Bay", "description": "This photo shows a sunrise over the San Francisco Bay, capturing the serene and beautiful moment as the sun rises over the water. It represents the calm and peaceful side of SF.", "device": "Phone", "camera": "iPhone", "photoUrl": "https://files.youform.com/form-files/f0e25ad6-1ba0-41a8-9f91-b5b373fd8bb5.jpg", "submittedAt": "Feb 07, 2026 04:18 am"}, {"id": "7gj5wd2m3r", "name": "Michelle Chen", "school": "Saratoga High School", "title": "Vibrant Streets", "description": "Captured in the streets of San Francisco, this photo showcases the vibrant colors and busy life of the city. It tells the story of SF's diversity and dynamic energy.", "device": "Phone", "camera": "iPhone", "photoUrl": "https://files.youform.com/form-files/0a38c9d7-2d84-43b3-8ea8-6df04e1f83a2.jpg", "submittedAt": "Feb 07, 2026 04:22 am"}, {"id": "v1sxvn7b0c", "name": "Kai Nagami", "school": "Saratoga High School", "title": "Sutro Twilight", "description": "A photo of Sutro Tower at twilight. The unique perspective of this iconic landmark represents the unique and diverse nature of San Francisco. This is my favorite part of SF.", "device": "Phone", "camera": "iPhone 15", "photoUrl": "https://files.youform.com/form-files/f1819ce0-4c3b-49e3-9dd0-91ffc7bf8db9.jpg", "submittedAt": "Feb 07, 2026 06:46 am"}, {"id": "rvj4qpxl0e", "name": "Kai Nagami", "school": "Saratoga High School", "title": "My SF", "description": "A wide shot of San Francisco taken from Twin Peaks at sunset. The sprawling cityscape represents everything that SF means to me: a vibrant, diverse, and beautiful city.", "device": "Phone", "camera": "iPhone 15", "photoUrl": "https://files.youform.com/form-files/fc5d66d5-b0fa-45f2-9a9c-1ad06b5ecb39.jpg", "submittedAt": "Feb 07, 2026 06:54 am"}, {"id": "kzy9w5b7z0", "name": "Kai Nagami", "school": "Saratoga High School", "title": "Transamerica at Night", "description": "A photo of the illuminated Transamerica Pyramid at night, showing the glittering lights of San Francisco's downtown. This represents the thriving and vibrant nightlife of SF.", "device": "Phone", "camera": "iPhone 15", "photoUrl": "https://files.youform.com/form-files/3ad8c61b-5c70-414d-bce4-58fad5d0c667.jpg", "submittedAt": "Feb 07, 2026 07:01 am"}, {"id": "jh9xw7t3yk", "name": "Isabella Tien", "school": "Redwood High School", "title": "Hidden Haven", "description": "This is a photo taken at Lands End Beach in San Francisco. I was attracted to the contrast between the rocky cliffs and the smooth sand, and the way the light hit the water. This place feels like a hidden haven away from the bustling city.", "device": "Camera (DSLR, SLR)", "camera": "Canon EOS R6, Canon RF 24-105mm", "photoUrl": "https://files.youform.com/form-files/f2248d98-f6d6-4da0-8f45-5db833048ba4.jpg", "submittedAt": "Feb 07, 2026 08:36 am"}, {"id": "vn5r3kp8bx", "name": "Isabella Tien", "school": "Redwood High School", "title": "Urban Architecture", "description": "This photo captures the geometric details and intricate architecture of San Francisco's urban landscape. The repeating patterns and lines represent the organized yet complex nature of the city.", "device": "Camera (DSLR, SLR)", "camera": "Canon EOS R6, Canon RF 24-105mm", "photoUrl": "https://files.youform.com/form-files/1bbcfe2d-04e4-42e4-8ce5-2a70ce6a15aa.jpg", "submittedAt": "Feb 07, 2026 08:47 am"}, {"id": "0xz9nxv2x2", "name": "Rachel Chen", "school": "Redwood High School", "title": "The Painted Ladies at Night", "description": "A nighttime photo of the iconic Painted Ladies at Alamo Square. The lit architecture showcases the beauty of San Francisco's historic architecture and the city's commitment to preservation.", "device": "Camera (DSLR, SLR)", "camera": "Nikon D850, Nikon AF-S 70-200mm f2.8", "photoUrl": "https://files.youform.com/form-files/d9b3c8f8-2c87-4c31-ba7c-04d3a92eb45c.jpg", "submittedAt": "Feb 07, 2026 09:32 am"}, {"id": "6jmj8g2gq4", "name": "Rachel Chen", "school": "Redwood High School", "title": "Ferry Building", "description": "A photo of the iconic Ferry Building marketplace in SF. The architectural details and the bustle of people represent the heart of San Francisco—a place where history meets modernity.", "device": "Camera (DSLR, SLR)", "camera": "Nikon D850, Nikon AF-S 70-200mm f2.8", "photoUrl": "https://files.youform.com/form-files/1f84cee0-9b2f-4c95-b1d9-3c25906cef9a.jpg", "submittedAt": "Feb 07, 2026 09:42 am"}, {"id": "3x8t6h7u9d", "name": "Raymond Ko", "school": "Saratoga High School", "title": "Golden Gate Bridge Beauty", "description": "A photo of the iconic Golden Gate Bridge during sunset, highlighting the natural beauty and architectural grandeur of the landmark. The bridge symbolizes SF's prominence and beauty.", "device": "Camera (DSLR, SLR)", "camera": "Sony Alpha 7IV, Sony FE 24mm f2.8", "photoUrl": "https://files.youform.com/form-files/8e0ece9f-c6c8-409a-b7a1-f0e84969e7c2.jpg", "submittedAt": "Feb 07, 2026 10:30 am"}, {"id": "pjty8wrt2p", "name": "Ashlyn Jiang", "school": "The Bay School of San Francisco", "title": "Sunrise at Twin Peaks", "description": "This photo captures a beautiful sunrise moment at Twin Peaks, overlooking the city of San Francisco. Twin Peaks is one of my favorite places in SF where I can find peace and see the city in a new light, especially at sunrise.", "device": "Camera (DSLR, SLR)", "camera": "Sony A6400, Sony 16-35mm f4", "photoUrl": "https://files.youform.com/form-files/6dd2a4ab-8b31-41e5-b36f-39c38d0cc15d.jpg", "submittedAt": "Feb 07, 2026 11:13 am"}, {"id": "fw8y2quzjj", "name": "Ashlyn Jiang", "school": "The Bay School of San Francisco", "title": "San Francisco Bay at Sunset", "description": "This photo was taken at the Marin Headlands overlooking San Francisco Bay. I am captivated by the layers of hills and the soft light of sunset that creates a dreamy atmospheric scene.", "device": "Camera (DSLR, SLR)", "camera": "Sony A6400, Sony 16-35mm f4", "photoUrl": "https://files.youform.com/form-files/8e22bf76-72a3-4a87-9a03-aa4c5a965ed8.jpg", "submittedAt": "Feb 07, 2026 11:28 am"}, {"id": "zj5e8iyh4g", "name": "Nicholas Zhang", "school": "Saratoga High School", "title": "Twin Peaks Golden Hour", "description": "Photo of Twin Peaks in San Francisco during golden hour when the entire city is aglow with light. The image represents the beauty and mystique of San Francisco as a city that sits atop unique geology and geography. Golden hour here is particularly captivating.", "device": "Camera (DSLR, SLR)", "camera": "Nikon Z8, Nikon Z 24mm f2.8", "photoUrl": "https://files.youform.com/form-files/c0ea2d54-c11a-4a5a-b4dd-c56b847ca23c.jpg", "submittedAt": "Feb 07, 2026 11:40 am"}, {"id": "cr5f2yjf1w", "name": "Anna Wang", "school": "Homestead High School", "title": "A Walk Along the Bay", "description": "This photo captures the peaceful waterfront of San Francisco. To me, SF represents opportunity and community. The calm waters represent how one can find serenity within a buzzing, thriving city.", "device": "Phone", "camera": "iPhone 15", "photoUrl": "https://files.youform.com/form-files/5f31b297-f3aa-4d92-96e7-8f67a65ce7d1.jpg", "submittedAt": "Feb 07, 2026 01:58 pm"}, {"id": "0s2nrqcp0v", "name": "Cameron Tran", "school": "Lynbrook High School", "title": "Morning in the city", "description": "A candid shot taken during the early morning hours in the financial district of San Francisco. The empty streets embody the quiet tranquility that can be found in a busy urban landscape.", "device": "Camera (DSLR, SLR)", "camera": "Canon EOS R5, RF 24-70mm f2.8", "photoUrl": "https://files.youform.com/form-files/d2e2b2ca-64ab-4569-b83d-38edde4d5263.jpg", "submittedAt": "Feb 07, 2026 02:25 pm"}, {"id": "kvw7zuj6h5", "name": "Cameron Tran", "school": "Lynbrook High School", "title": "Ferry at sunrise", "description": "A ferry crossing the bay during sunrise. The rich colors of the early morning sky reflect onto the still waters of the bay. I captured this moment from Sausalito and it represents the transport and connectivity between different parts of the Bay Area.", "device": "Camera (DSLR, SLR)", "camera": "Canon EOS R5, RF 24-70mm f2.8", "photoUrl": "https://files.youform.com/form-files/dc8dc833-35b8-49b5-a9f4-cda8e4d3dfe5.jpg", "submittedAt": "Feb 07, 2026 02:39 pm"}]; 'stored c2, len: ' + sessionStorage.getItem('c2').length"my image represents San Francisco by showing a homeless man, who is being overlooked on my people walking by, the homeless population in SF is fairly bad but people could help them and choose not to ", "device": "Camera (DSLR, SLR)", "camera": "Canon r50", "photoUrl": "https://files.youform.com/form-files/cda4f413-6848-4f35-a54b-17c9f09d6b25.jpg", "submittedAt": "Feb 13, 2026 09:02 pm"}, {"id": "qmognsyvub", "name": "Maxwell West", "school": "monte vista Christian school", "title": "cliffside", "description": "my image represents San Francisco because it shows the beauty of the ocean and cliffsides surrounding sanfransisco", "device": "Camera (DSLR, SLR)", "camera": "Canon eos80d, kit lens", "photoUrl": "https://files.youform.com/form-files/80209f0d-32d4-42f3-9692-91e23bd6df28.jpg", "submittedAt": "Feb 13, 2026 09:06 pm"}, {"id": "qh4s4gyixt", "name": "Andrew Chen", "school": "San Francisco University High School", "title": "Car Lights ", "description": "This photo was shot in Geary and 11th Ave, and tried to implement the concept of movement with the streaks of car lines.", "device": "Camera (DSLR, SLR)", "camera": "Nikon d3100, 50mm f1.8", "photoUrl": "https://files.youform.com/form-files/34394177-c355-4bd0-b063-90d35d6a0847.jpg", "submittedAt": "Feb 14, 2026 07:40 pm"}, {"id": "lugtmvhud4", "name": "Andrew Chen", "school": "San Francisco University High School", "title": "Bridge Sunset", "description": "When I took this photo, I wanted to incorperate the sunset to magnify the red/orange color of the golden gate bridge. ", "device": "Camera (DSLR, SLR)", "camera": "Nikon d3100, 35mm f/2", "photoUrl": "https://files.youform.com/form-files/949f53e5-12df-4d5e-b3ab-9419d6ddf84f.jpg", "submittedAt": "Feb 14, 2026 07:44 pm"}, {"id": "mpt7ogt4nk", "name": "Andrew Chen ", "school": "San Francisco University High School", "title": "Ocean Rocks", "description": "This photo was taken at Muir Beach, and the lone rock creates a very interesting stand alone perspective. ", "device": "Camera (DSLR, SLR)", "camera": "Sony a6400, 28 - 70mm f/2.8", "photoUrl": "https://files.youform.com/form-files/e6c41eea-30cb-4c5b-89f4-daa40eb45dd9.jpg", "submittedAt": "Feb 14, 2026 07:47 pm"}, {"id": "qbblj5lnes", "name": "Ava Radcliff", "school": "Monte Vista Christian School", "title": "Warmth in cold", "description": "My images relate by showing the very real homeless problem in San Francisco, and how people resourcefully use everyday materials around them to build fires and stay warm in SF's cold climate. ", "device": "Camera (DSLR, SLR)", "camera": "Canon EOS r10, I believe the lense is a Canon RF-S 18-45mm f/4.5-6.3 IS STM lens", "photoUrl": "https://files.youform.com/form-files/c36b07ab-7e48-4283-9c16-90517c113d84.jpg", "submittedAt": "Feb 14, 2026 08:50 pm"}, {"id": "pf0fgyj9he", "name": "Ava Radcliff", "school": "Monte Vista Christian School", "title": "SF on fire", "description": "It shows the art and warmth that comes from the culture of the sf Bay Area, while highlighting its issues with homelessness causing parts of sfo to be \"On Fire\". I hope the photo calls people to help house people, and serves as a metaphor people can understand.", "device": "Camera (DSLR, SLR)", "camera": "Canon eon r10  Canon RF-S 18-45mm f/4.5-6.3 IS STM lens", "photoUrl": "https://files.youform.com/form-files/62e22639-42cc-44c5-9588-be5883d0272e.jpg", "submittedAt": "Feb 14, 2026 09:06 pm"}, {"id": "mfbdh9oxj7", "name": "Citlaly Zamora", "school": "Rise University Prep", "title": "Todos Unidos", "description": "This image was taken during the Anti Ice Dolores protest. SF to me is a place filled with several different people and I see it as a community where people protect each other.", "device": "Phone", "camera": "", "photoUrl": "https://files.youform.com/form-files/18ce5192-602e-4fe7-b807-5865b82e534e.jpeg", "submittedAt": "Feb 15, 2026 01:13 pm"}, {"id": "kdvl4pil8y", "name": "Ben Englert", "school": "Monte Vista Christian School", "title": "Drained", "description": "pertains to homeless people tired and drained, asleep", "device": "Camera (DSLR, SLR)", "camera": "Canon EOS 2000D/ EFS 18-55mm", "photoUrl": "https://files.youform.com/form-files/c61f170b-d4af-4f47-bb09-43bf1e1c58ec.jpg", "submittedAt": "Feb 15, 2026 05:54 pm"}, {"id": "khfcdvbpxw", "name": "Benjamin Englert", "school": "Monte Vista Christian School", "title": "stroll", "description": "walking along a beach in sf ", "device": "Camera (DSLR, SLR)", "camera": "Canon EOS 2000D/ EFS 18-55mm", "photoUrl": "https://files.youform.com/form-files/c6603dd7-26e4-4b09-b35b-84ce33abf314.jpg", "submittedAt": "Feb 15, 2026 06:00 pm"}, {"id": "edxqbfxro1", "name": "Kaitlyn Burbatt", "school": "Monte Vista Christian School", "title": "Student", "description": "San Francisco means the quiet moments that often go unnoticed, the routines that people build filled with what they love. This image captures an ordinary street corner, but to me, it represents  the city isn't only landmarks and postcards but a community.", "device": "Camera (DSLR, SLR)", "camera": "Cannon ef, not positive ", "photoUrl": "https://files.youform.com/form-files/307afda1-4388-4636-9e06-a3107dd24775.JPG", "submittedAt": "Feb 15, 2026 11:06 pm"}, {"id": "s5ufumcv2y", "name": "Kaitlyn Burbatt ", "school": "Monte Vista Christian School ", "title": "A Blush Upon the Sea", "description": "One of the deepest way to connect to someone's soul and innerman is through the art of nostalgia, nostalgia is not specifically a communal knowledge but many different people's personal, individual experiences that people can share collectively through nostalgia with similar atmospheres and feelings. My photography has purpose, and that purpose is to evoke the inner memories of my audience to travel back and feel what once might have been buried, too capture photos not so that we don't forget but to remember what is in ourselves. There's a beauty in the simplicity because it's able to resonate with more.", "device": "Camera (DSLR, SLR)", "camera": "", "photoUrl": "https://files.youform.com/form-files/e4c96802-c7af-44f2-8225-06b9b792d958.jpeg", "submittedAt": "Feb 15, 2026 11:18 pm"}, {"id": "e4jg55plxg", "name": "Kaitlyn Burbatt", "school": "Monte Vista", "title": "Unapologetic ", "description": "San Francisco means the art of individual expression and the freedom to become who we are without apology. This portrait is more conceptual; the spirit of the Bay Area, specifically in a city known for individuality and creative rebellion to societal norms. To me, San Francisco isn't just a place, but a place that provides a security, allowing people to explore and feel a confidence in who they are. ", "device": "Camera (DSLR, SLR)", "camera": "", "photoUrl": "https://files.youform.com/form-files/c2ec7a51-05bf-449b-9e2b-2527c8a37f35.jpeg", "submittedAt": "Feb 15, 2026 11:42 pm"}, {"id": "ezztd7ksxb", "name": "Derek Tang", "school": "University High School", "title": "A Stable Foundation", "description": "I took this photo with black and white film in Noe Valley on a mid-afternoon day with bright sunlight. I chose to shoot this photo because the white posts and the slices of shadow contrast nicely with the background and the balcony floor, and I hope to convey the stability of San Francisco to the viewer.", "device": "Camera (Film)", "camera": "Canon EOS ELAN II E Camera w/ 52mm HAZE-1 Lens", "photoUrl": "https://files.youform.com/form-files/24513b96-1704-4e1b-8d31-07086d44d943.jpg", "submittedAt": "Feb 17, 2026 12:04 pm"}, {"id": "ers5ofotfd", "name": "Albert Zhang", "school": "Henry M. Gunn High School", "title": "Guardians of the Bay", "description": "This image shows a formation flight of the Blue Angels passing over the Golden Gate Bridge during the week long celebration of Fleet Week.", "device": "Camera (DSLR, SLR)", "camera": "Canon R7 Tamron 70-200 F2.8", "photoUrl": "https://files.youform.com/form-files/0b4afbd6-1b44-4f4c-946c-6e2eea3ea35b.jpg", "submittedAt": "Feb 17, 2026 07:53 pm"}, {"id": "3uy4djedxt", "name": "Jameson Lettner", "school": "Monte Vista Christian School", "title": "Boarded away", "description": "San Francisco has always been a part of my life in a way that I went there very rarely, when I did it was the most magical place ever. So my picture represents San Francisco being boarded off of my life due to personal reasons. I wish I went there more", "device": "Camera (DSLR, SLR)", "camera": "Sony a6400 standard lens", "photoUrl": "https://files.youform.com/form-files/71d271cb-f64e-4131-ad8c-c21400f9d949.jpeg", "submittedAt": "Feb 17, 2026 10:22 pm"}, {"id": "yhhfs8c18y", "name": "Saatvika Thamilarasan", "school": "Irvington High School", "title": "Between Us", "description": "I took the photo in SFMOMA, and it emphasized the idea of how SF is a city of perspectives. SFMOMA has many amazing pieces of art, but one of the most captivating is the view of the city itself. The heart of the city lies between the connection between the people, and I thought this moment captured just that.  ", "device": "Camera (DSLR, SLR)", "camera": "Canon EOS Rebel T8i/EF-S18-55mm f/3.5-5.6 IS II", "photoUrl": "https://files.youform.com/form-files/51b78ddf-968c-49b3-b9fe-defa3871c5eb.jpg", "submittedAt": "Feb 22, 2026 03:08 am"}, {"id": "s70h0r0mfi", "name": "Trevor Liao", "school": "Lowell High", "title": "Patriots in the trees", "description": "It shows the Juxtaposition of San Francisco's spirit. The nature of our patriotism, and our tendency to rise up over prejudice no matter our age. ", "device": "Camera (DSLR, SLR)", "camera": "Nikon Z6iii, Tamron 70-200 g2", "photoUrl": "https://files.youform.com/form-files/622f08bc-d5b7-4424-a46a-b84070f54572.jpg", "submittedAt": "Feb 24, 2026 09:54 pm"}, {"id": "bsquvzgbwx", "name": "Jonnie", "school": "University High School", "title": "Valencia Street", "description": "It's taken from Bernal hill and I go on valencia street everyday to get to school so for me this was another way to see it.", "device": "Camera (DSLR, SLR)", "camera": "Nikon D3500 with the lens being a AF-P NIKKOR 18-55 mm", "photoUrl": "https://files.youform.com/form-files/17b831d7-3be8-4dee-bd90-587d46b4de91.jpg", "submittedAt": "Feb 28, 2026 03:37 pm"}, {"id": "g27m7ukivu", "name": "Jonathan", "school": "University High School", "title": "Sutro Tower", "description": "My image was taken from Bernal Hill of Sutro Tower and I always enjoy walking there so I decided to go up at sunset and take a photo of in my opinion the prettiest sf landmark", "device": "Camera (DSLR, SLR)", "camera": "Nikon D3500 with the lens being a AF-P NIKKOR 18-55 mm", "photoUrl": "https://files.youform.com/form-files/1ddec7d0-bf3d-4037-bfa4-ca0115be9c91.jpg", "submittedAt": "Feb 28, 2026 03:40 pm"}, {"id": "mpacw3h3hh", "name": "Jon", "school": "University High School", "title": "Sutro Tower at Night", "description": "Taken from the top of bernal hill, its a view thats put in postcards for San Francisco and one I wanted to capture myself that showed how I saw SF", "device": "Camera (DSLR, SLR)", "camera": "Nikon D3500 with the lens being a AF-P NIKKOR 18-55 mm", "photoUrl": "https://files.youform.com/form-files/c36a15a8-fd4e-4953-ae95-2f023d67a9a4.jpg", "submittedAt": "Feb 28, 2026 03:49 pm"}];
+var JUDGES = ['Scott', 'Kevin'];
+var ORGS = ['Aristu', 'David'];
+var me = '';
+var scores = {};
+var allScores = {};
+var curIdx = 0;
+var curVals = [0,0,0,0,0];
+var filtered = [];
+var curFilter = 'all';
+var curQuery = '';
+var resultsTab = '';
+
+var API_URL = 'https://script.google.com/macros/s/AKfycbx9JGqKFE883sFhNQk9JHV0fKsA460urDC5U0K1c1F3nJb4OtPEY7DHmLjx1i-HuSuM/exec';
+
+function skey(n) { return 'sfpc3_' + n; }
+function loadMy() { try { scores = JSON.parse(localStorage.getItem(skey(me)) || '{}'); } catch(e) { scores = {}; } }
+function saveMy() {
+  try { localStorage.setItem(skey(me), JSON.stringify(scores)); } catch(e) {}
+}
+
+// Push a single score to Google Sheets (fire-and-forget)
+function pushScoreToSheet(entryId) {
+  var e = SUBS.filter(function(s){ return s.id === entryId; })[0];
+  if (!e || !scores[entryId]) return;
+  var sc = scores[entryId];
+  var payload = {
+    action: 'saveScore',
+    judge: me,
+    entryId: entryId,
+    title: e.title || '',
+    photographer: e.name || '',
+    school: e.school || '',
+    c: sc.c,
+    notes: sc.notes || ''
+  };
+  fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  }).catch(function() {});  // silent fail — localStorage is the source of truth
+}
+
+// Pull all scores from Google Sheets and merge into localStorage, then call cb()
+function syncFromSheet(cb) {
+  fetch(API_URL + '?action=getScores')
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      if (!data.ok) { if (cb) cb(); return; }
+      var remote = {};
+      (data.scores || []).forEach(function(row) {
+        var judge = row.judge;
+        if (!remote[judge]) remote[judge] = {};
+        remote[judge][row.entryId] = { c: row.c, notes: row.notes || '' };
+      });
+      // Merge remote scores into localStorage
+      Object.keys(remote).forEach(function(judge) {
+        var local = {};
+        try { local = JSON.parse(localStorage.getItem(skey(judge)) || '{}'); } catch(e) {}
+        Object.assign(local, remote[judge]);
+        try { localStorage.setItem(skey(judge), JSON.stringify(local)); } catch(e) {}
+      });
+      // Reload current judge's scores from (now-merged) localStorage
+      if (me) loadMy();
+      if (cb) cb();
+    })
+    .catch(function(){ if (cb) cb(); });
+}
+
+function loadAll() {
+  allScores = {};
+  JUDGES.concat(ORGS).forEach(function(n) {
+    try { allScores[n] = JSON.parse(localStorage.getItem(skey(n)) || '{}'); } catch(e) { allScores[n] = {}; }
+  });
+}
+
+function go(name) {
+  me = name;
+  loadMy();
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  document.getElementById('huser').textContent = name;
+  document.getElementById('bexport').style.display = '';
+  filtered = SUBS.slice();
+  renderSidebar();
+  loadEntry(0);
+  updateProg();
+  // Background sync: pull sheet scores, refresh UI silently
+  syncFromSheet(function() {
+    updateProg();
+    renderSidebar();
+    loadEntry(curIdx);
+  });
+}
+function logout() {
+  document.getElementById('login').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  me = '';
+}
+
+function loadEntry(idx) {
+  if (idx < 0 || idx >= filtered.length) return;
+  curIdx = idx;
+  var e = filtered[idx];
+  var img = document.getElementById('pimg');
+  img.style.opacity = '0.3';
+  img.src = e.photoUrl;
+  img.onload = function() { img.style.opacity = '1'; };
+  document.getElementById('lbimg').src = e.photoUrl;
+  document.getElementById('pt').textContent = e.title || '(Untitled)';
+  document.getElementById('pby').textContent = e.name || '';
+  document.getElementById('psc').textContent = e.school || '';
+  document.getElementById('pdesc').textContent = e.description || '';
+  var gear = [e.device, e.camera].filter(Boolean).join(' · ');
+  document.getElementById('pgear').textContent = gear;
+  document.getElementById('nc').textContent = (idx + 1) + ' / ' + filtered.length;
+  var saved = scores[e.id];
+  curVals = saved ? saved.c.slice() : [0,0,0,0,0];
+  document.getElementById('ntxt').value = saved ? (saved.notes || '') : '';
+  renderStars();
+  updateTotal();
+  resetSave();
+  renderSidebar();
+}
+
+function nav(d) {
+  var ni = curIdx + d;
+  if (ni >= 0 && ni < filtered.length) loadEntry(ni);
+}
+
+function buildStars() {
+  var crits = ['Composition','Technical Quality','Theme & Story','Creative Vision','Emotional Impact'];
+  var hints = ['Framing & visual flow','Sharpness & exposure','Authentic SF connection','Originality & perspective','Power to move the viewer'];
+  var container = document.getElementById('crits');
+  container.innerHTML = '';
+  for (var ci = 0; ci < 5; ci++) {
+    var div = document.createElement('div');
+    div.className = 'crit';
+    div.innerHTML = '<div class="crit-top"><div><div class="crit-name">' + crits[ci] + '</div><div class="crit-hint">' + hints[ci] + '</div></div><div class="crit-val" id="cv' + ci + '">—</div></div><div class="stars" id="sr' + ci + '"></div>';
+    container.appendChild(div);
+    var row = document.getElementById('sr' + ci);
+    for (var v = 1; v <= 5; v++) {
+      var s = document.createElement('div');
+      s.className = 'star';
+      s.textContent = String(v);
+      s.setAttribute('data-ci', String(ci));
+      s.setAttribute('data-v', String(v));
+      s.onclick = (function(c, vv) { return function() { setVal(c, vv); }; })(ci, v);
+      row.appendChild(s);
+    }
+  }
+}
+
+function renderStars() {
+  for (var ci = 0; ci < 5; ci++) {
+    var stars = document.getElementById('sr' + ci).querySelectorAll('.star');
+    for (var i = 0; i < stars.length; i++) {
+      stars[i].classList.toggle('on', i < curVals[ci]);
+    }
+    document.getElementById('cv' + ci).textContent = curVals[ci] > 0 ? String(curVals[ci]) : '—';
+  }
+}
+
+function setVal(ci, v) {
+  curVals[ci] = (curVals[ci] === v) ? 0 : v;
+  renderStars();
+  updateTotal();
+}
+
+function updateTotal() {
+  var sum = curVals.reduce(function(a, b) { return a + b; }, 0);
+  var allSet = curVals.every(function(v) { return v > 0; });
+  document.getElementById('tnum').textContent = allSet ? String(sum) : '—';
+}
+
+function saveScore() {
+  var e = filtered[curIdx];
+  if (!e) return;
+  if (!curVals.every(function(v) { return v > 0; })) { showToast('Score all 5 criteria first'); return; }
+  scores[e.id] = { c: curVals.slice(), notes: document.getElementById('ntxt').value.trim() };
+  saveMy();
+  pushScoreToSheet(e.id);
+  updateProg();
+  renderSidebar();
+  var btn = document.getElementById('sbtn');
+  var msg = document.getElementById('smsg');
+  btn.textContent = '✓ Saved';
+  btn.classList.add('saved');
+  msg.textContent = 'Score recorded';
+  setTimeout(function() {
+    btn.textContent = 'Save Score';
+    btn.classList.remove('saved');
+    msg.textContent = '';
+    var next = -1;
+    for (var i = curIdx + 1; i < filtered.length; i++) {
+      if (!scores[filtered[i].id]) { next = i; break; }
+    }
+    if (next >= 0) loadEntry(next);
+  }, 1100);
+}
+
+function resetSave() {
+  var btn = document.getElementById('sbtn');
+  if (btn) { btn.textContent = 'Save Score'; btn.classList.remove('saved'); }
+  var msg = document.getElementById('smsg');
+  if (msg) msg.textContent = '';
+}
+
+function updateProg() {
+  var done = SUBS.filter(function(e) { return !!scores[e.id]; }).length;
+  document.getElementById('hprog').textContent = done + ' / ' + SUBS.length;
+}
+
+function renderSidebar() {
+  var list = document.getElementById('sblist');
+  list.innerHTML = '';
+  filtered.forEach(function(e, i) {
+    var div = document.createElement('div');
+    div.className = 'sbi' + (i === curIdx ? ' on' : '');
+    var gn = SUBS.indexOf(e) + 1;
+    var done = !!scores[e.id];
+    div.innerHTML = '<span class="sbi-num">#' + gn + '</span><div class="sbi-info"><div class="sbi-title">' + (e.title || '(Untitled)') + '</div><div class="sbi-name">' + e.name + '</div></div><div class="dot ' + (done ? 'done' : 'todo') + '"></div>';
+    div.onclick = (function(ii) { return function() { loadEntry(ii); }; })(i);
+    list.appendChild(div);
+  });
+}
+
+function setFilter(f) {
+  curFilter = f;
+  ['all','todo','done'].forEach(function(id) {
+    document.getElementById('f' + id).classList.toggle('on', id === f);
+  });
+  applyFilter();
+  renderSidebar();
+  if (filtered.length) loadEntry(0);
+}
+function doSearch(q) {
+  curQuery = q.toLowerCase();
+  applyFilter();
+  renderSidebar();
+  if (filtered.length) loadEntry(0);
+}
+function applyFilter() {
+  filtered = SUBS.filter(function(e) {
+    var fm = curFilter === 'all' ? true : curFilter === 'done' ? !!scores[e.id] : !scores[e.id];
+    var qm = !curQuery || [e.title, e.name, e.school].join(' ').toLowerCase().indexOf(curQuery) >= 0;
+    return fm && qm;
+  });
+}
+
+
+function showView(v) {
+  document.getElementById('jp').style.display = v === 'judge' ? 'flex' : 'none';
+  document.getElementById('rv').style.display = v === 'results' ? 'block' : 'none';
+  document.getElementById('bjudge').classList.toggle('on', v === 'judge');
+  document.getElementById('bresults').classList.toggle('on', v === 'results');
+  if (v === 'results') renderResults();
+}
+
+function renderResults() {
+  document.getElementById('rvh').textContent = 'Results — syncing…';
+  syncFromSheet(function() {
+    loadAll();
+    _renderResultsInner();
+  });
+}
+
+function _renderResultsInner() {
+  document.getElementById('rvh').textContent = 'Results — All Judges';
+  var tabs = document.getElementById('jtabs');
+  var options = ['combined'].concat(JUDGES.filter(function(n) { return Object.keys(allScores[n] || {}).length > 0; }));
+  if (!resultsTab || options.indexOf(resultsTab) < 0) resultsTab = 'combined';
+  tabs.style.display = 'flex';
+  tabs.innerHTML = options.map(function(t) {
+    var label = t === 'combined' ? 'Combined avg' : t;
+    return '<button class="jtab' + (t === resultsTab ? ' on' : '') + '" onclick="switchTab(\'' + t + '\')">' + label + '</button>';
+  }).join('');
+  renderTable();
+}
+
+function switchTab(t) { resultsTab = t; loadAll(); _renderResultsInner(); }
+
+var expandedRow = null;
+
+function renderTable() {
+  var CRIT_LABELS = ['Composition', 'Tech Quality', 'Theme & Story', 'Creative Vision', 'Emotional Impact'];
+  var data;
+
+  if (resultsTab === 'combined') {
+    var combined = {};
+    JUDGES.forEach(function(n) {
+      Object.keys(allScores[n] || {}).forEach(function(id) {
+        var sc = allScores[n][id];
+        if (!combined[id]) combined[id] = {};
+        combined[id][n] = sc;
+      });
+    });
+    data = SUBS.filter(function(e) { return !!combined[e.id]; }).map(function(e) {
+      var tots = JUDGES.map(function(n){ return combined[e.id][n] ? combined[e.id][n].c.reduce(function(a,b){return a+b;},0) : null; });
+      var valid = tots.filter(function(t){ return t !== null; });
+      var avg = valid.length ? valid.reduce(function(a,b){return a+b;},0)/valid.length : 0;
+      return { e: e, avg: avg, disp: avg.toFixed(1), perJudge: combined[e.id] };
+    }).sort(function(a,b){ return b.avg - a.avg; });
+  } else {
+    var src = allScores[resultsTab] || {};
+    data = SUBS.filter(function(e) { return !!src[e.id]; }).map(function(e) {
+      var sc = src[e.id];
+      var tot = sc.c.reduce(function(a,b){return a+b;},0);
+      var pj = {}; pj[resultsTab] = sc;
+      return { e: e, avg: tot, disp: String(tot), perJudge: pj };
+    }).sort(function(a,b){ return b.avg - a.avg; });
+  }
+
+  var done = data.length;
+  var top = done > 0 ? data[0].disp : '—';
+  document.getElementById('rstats').innerHTML =
+    '<div class="stat"><div class="sv">' + done + '</div><div class="sl">Scored</div></div>' +
+    '<div class="stat"><div class="sv" style="color:#aaa">' + (SUBS.length - done) + '</div><div class="sl">Remaining</div></div>' +
+    '<div class="stat"><div class="sv">' + top + '</div><div class="sl">Top Score</div></div>';
+
+  expandedRow = null;
+  var tbody = document.getElementById('rtbody');
+  if (done === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" style="color:#aaa;padding:1.5rem;text-align:center">No scores yet.</td></tr>';
+    return;
+  }
+
+  var medals = ['🥇','🥈','🥉'];
+  var html = '';
+  data.forEach(function(d, i) {
+    var tc = d.avg >= 20 ? 'chi' : d.avg >= 13 ? 'chm' : 'chl';
+    var rank = i < 3 ? medals[i] : '<span style="color:#bbb;font-size:0.78rem">#' + (i+1) + '</span>';
+
+    // Per-judge totals cells
+    var judgeCells = '';
+    JUDGES.forEach(function(n) {
+      if (d.perJudge[n]) {
+        var jt = d.perJudge[n].c.reduce(function(a,b){return a+b;},0);
+        var jc = jt >= 20 ? 'chi' : jt >= 13 ? 'chm' : 'chl';
+        judgeCells += '<td style="text-align:center"><span class="chip ' + jc + '">' + jt + '</span></td>';
+      } else {
+        judgeCells += '<td style="text-align:center;color:#ddd">—</td>';
+      }
+    });
+
+    html += '<tr class="expandable" data-idx="' + i + '" onclick="toggleDetail(this,' + i + ')">' +
+      '<td>' + rank + '</td>' +
+      '<td style="font-weight:600">' + (d.e.title||'—') + '</td>' +
+      '<td>' + d.e.name + '</td>' +
+      '<td style="color:#aaa;font-size:0.75rem">' + d.e.school + '</td>' +
+      judgeCells +
+      '<td style="text-align:center"><span class="chip ' + tc + '">' + d.disp + '</span></td>' +
+      '<td style="font-size:0.7rem;color:#bbb;padding-right:0.5rem">▶</td>' +
+      '</tr>';
+
+    // Detail row (hidden by default)
+    var detailBoxes = '';
+    JUDGES.forEach(function(n) {
+      if (!d.perJudge[n]) return;
+      var sc = d.perJudge[n];
+      var critRows = CRIT_LABELS.map(function(lbl, ci) {
+        var sv = sc.c[ci];
+        var cc = sv >= 4 ? 'chi' : sv >= 3 ? 'chm' : 'chl';
+        return '<div class="detail-critr"><span class="detail-critr-name">' + lbl + '</span><span class="chip ' + cc + '">' + sv + ' / 5</span></div>';
+      }).join('');
+      var notesHtml = sc.notes ? '<div class="detail-notes"><span class="detail-notes-label">Notes: </span>' + escHtml(sc.notes) + '</div>' : '';
+      detailBoxes += '<div class="detail-judge"><div class="detail-judge-name">' + n + '</div>' + critRows + notesHtml + '</div>';
+    });
+
+    html += '<tr class="detail-row" id="detail-' + i + '" style="display:none"><td colspan="' + (5 + JUDGES.length) + '"><div class="detail-box">' + detailBoxes + '</div></td></tr>';
+  });
+
+  tbody.innerHTML = html;
+
+  // Update table header
+  var judgeHeaders = JUDGES.map(function(n){ return '<th style="text-align:center">' + n + '</th>'; }).join('');
+  document.getElementById('rtheadr').innerHTML =
+    '<th></th><th>Title</th><th>Photographer</th><th>School</th>' +
+    judgeHeaders +
+    '<th style="text-align:center">Avg</th><th></th>';
+}
+
+function toggleDetail(row, idx) {
+  var detail = document.getElementById('detail-' + idx);
+  var arrow = row.querySelector('td:last-child');
+  if (detail.style.display === 'none') {
+    if (expandedRow !== null && expandedRow !== idx) {
+      var prev = document.getElementById('detail-' + expandedRow);
+      if (prev) prev.style.display = 'none';
+      var prevRow = document.querySelector('tr[data-idx="' + expandedRow + '"] td:last-child');
+      if (prevRow) prevRow.textContent = '▶';
+    }
+    detail.style.display = '';
+    if (arrow) arrow.textContent = '▼';
+    expandedRow = idx;
+  } else {
+    detail.style.display = 'none';
+    if (arrow) arrow.textContent = '▶';
+    expandedRow = null;
+  }
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function doExport() {
+  loadAll();
+  var header = ['Rank','Title','Photographer','School','Scott-Comp','Scott-Tech','Scott-Theme','Scott-Creative','Scott-Impact','Scott-Total','Kevin-Comp','Kevin-Tech','Kevin-Theme','Kevin-Creative','Kevin-Impact','Kevin-Total','Avg','Scott-Notes','Kevin-Notes'];
+  var combined = {};
+  JUDGES.forEach(function(n) {
+    Object.keys(allScores[n] || {}).forEach(function(id) {
+      if (!combined[id]) combined[id] = {};
+      combined[id][n] = allScores[n][id];
+    });
+  });
+  var rows = [header];
+  var sorted = SUBS.filter(function(e){ return !!combined[e.id]; }).map(function(e) {
+    var tots = JUDGES.map(function(n){ return combined[e.id][n] ? combined[e.id][n].c.reduce(function(a,b){return a+b;},0) : null; });
+    var valid = tots.filter(function(t){ return t !== null; });
+    var avg = valid.length ? (valid.reduce(function(a,b){return a+b;},0)/valid.length) : 0;
+    return { e: e, avg: avg, combined: combined[e.id] };
+  }).sort(function(a,b){ return b.avg - a.avg; });
+  sorted.forEach(function(d, i) {
+    var sc = function(n) { return d.combined[n] ? d.combined[n].c : ['','','','','']; };
+    var tot = function(n) { return d.combined[n] ? d.combined[n].c.reduce(function(a,b){return a+b;},0) : ''; };
+    var notes = function(n) { return d.combined[n] ? (d.combined[n].notes||'') : ''; };
+    var avg = d.avg > 0 ? d.avg.toFixed(1) : '';
+    rows.push([i+1, d.e.title||'', d.e.name, d.e.school].concat(sc('Scott')).concat([tot('Scott')]).concat(sc('Kevin')).concat([tot('Kevin'), avg, notes('Scott'), notes('Kevin')]));
+  });
+  var csv = rows.map(function(r){ return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(','); }).join('\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'sfphotocomp_results.csv';
+  a.click();
+  showToast('Exported!');
+}
+
+function openLb() { document.getElementById('lb').classList.add('open'); }
+function closeLb() { document.getElementById('lb').classList.remove('open'); }
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+document.addEventListener('keydown', function(e) {
+  if (document.getElementById('lb').classList.contains('open')) { if (e.key === 'Escape') closeLb(); return; }
+  if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight') nav(1);
+  if (e.key === 'ArrowLeft') nav(-1);
+});
+
+buildStars();
+filtered = SUBS.slice();
+
+</script>
+</body>
+</html>
